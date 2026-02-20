@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title_suffix %} — Collection{% endblock %}
+
+{% block content %}
+<h1>Collection</h1>
+
+<form class="filter-bar" method="get" action="{{ url_for('collection') }}">
+    <select name="status">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    <select name="grade">
+        <option value="">All Grades</option>
+        {% for g in grades %}
+        <option value="{{ g }}" {% if grade_filter == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+    </select>
+    <input type="text" name="line" placeholder="Filter by line..." value="{{ line_filter }}">
+    <button type="submit" class="btn">Filter</button>
+    {% if status_filter or grade_filter or line_filter %}
+    <a href="{{ url_for('collection') }}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+</form>
+
+{% if kits %}
+<div class="kit-list">
+    {% for kit in kits %}
+    <div class="kit-card">
+        <div class="kit-header">
+            <h3>{{ kit.name }}</h3>
+            <span class="status-badge {{ kit.status|lower|replace(' ', '-') }}">{{ kit.status }}</span>
+        </div>
+        <div class="kit-details">
+            {% if kit.grade %}<span class="detail">{{ kit.grade }}</span>{% endif %}
+            {% if kit.scale %}<span class="detail">{{ kit.scale }}</span>{% endif %}
+            {% if kit.line %}<span class="detail">{{ kit.line }}</span>{% endif %}
+            {% if kit.brand %}<span class="detail">{{ kit.brand }}</span>{% endif %}
+        </div>
+        {% if kit.notes %}
+        <p class="kit-notes">{{ kit.notes }}</p>
+        {% endif %}
+        <div class="kit-meta">
+            <span>Added {{ kit.date_added.strftime('%b %d, %Y') }}</span>
+            {% if kit.date_completed %}
+            <span>Completed {{ kit.date_completed.strftime('%b %d, %Y') }}</span>
+            {% endif %}
+        </div>
+        <div class="kit-actions">
+            <a href="{{ url_for('edit_kit', kit_id=kit.id) }}" class="btn btn-small">Edit</a>
+            <form method="post" action="{{ url_for('delete_kit', kit_id=kit.id) }}" class="inline-form"
+                  onsubmit="return confirm('Delete this kit?')">
+                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">
+    {% if status_filter or grade_filter or line_filter %}
+        No kits match your filters. <a href="{{ url_for('collection') }}">Clear filters</a>
+    {% else %}
+        No kits yet. <a href="{{ url_for('add_kit') }}">Add your first kit!</a>
+    {% endif %}
+</p>
+{% endif %}
+{% endblock %}

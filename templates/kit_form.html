@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title_suffix %} — {{ "Edit" if kit else "Add" }} Kit{% endblock %}
+
+{% block content %}
+<h1>{{ "Edit" if kit else "Add" }} Kit</h1>
+
+<form method="post" class="kit-form">
+    <div class="form-group">
+        <label for="name">Kit Name *</label>
+        <input type="text" id="name" name="name" required
+               value="{{ kit.name if kit else '' }}"
+               placeholder="e.g. RX-78-2 Gundam">
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="brand">Brand</label>
+            <input type="text" id="brand" name="brand"
+                   value="{{ kit.brand if kit else '' }}"
+                   placeholder="e.g. Bandai">
+        </div>
+        <div class="form-group">
+            <label for="line">Line / Series</label>
+            <input type="text" id="line" name="line"
+                   value="{{ kit.line if kit else '' }}"
+                   placeholder="e.g. Gundam, 30MM">
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="grade">Grade</label>
+            <select id="grade" name="grade">
+                <option value="">— Select —</option>
+                {% for g in grades %}
+                <option value="{{ g }}" {% if kit and kit.grade == g %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="scale">Scale</label>
+            <select id="scale" name="scale">
+                <option value="">— Select —</option>
+                {% for s in scales %}
+                <option value="{{ s }}" {% if kit and kit.scale == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if kit and kit.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="4"
+                  placeholder="Build notes, color plans, etc.">{{ kit.notes if kit else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ "Save Changes" if kit else "Add Kit" }}</button>
+        <a href="{{ url_for('collection') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

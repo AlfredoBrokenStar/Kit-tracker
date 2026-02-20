@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title_suffix %} — Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total }}</div>
+        <div class="stat-label">Total Kits</div>
+    </div>
+    <div class="stat-card backlog">
+        <div class="stat-number">{{ backlog }}</div>
+        <div class="stat-label">Backlog</div>
+    </div>
+    <div class="stat-card in-progress">
+        <div class="stat-number">{{ in_progress }}</div>
+        <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-card completed">
+        <div class="stat-number">{{ completed }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+</div>
+
+<section class="recent-section">
+    <h2>Recently Added</h2>
+    {% if recent %}
+    <div class="kit-list">
+        {% for kit in recent %}
+        <div class="kit-card">
+            <div class="kit-header">
+                <h3>{{ kit.name }}</h3>
+                <span class="status-badge {{ kit.status|lower|replace(' ', '-') }}">{{ kit.status }}</span>
+            </div>
+            <div class="kit-details">
+                {% if kit.grade %}<span class="detail">{{ kit.grade }}</span>{% endif %}
+                {% if kit.scale %}<span class="detail">{{ kit.scale }}</span>{% endif %}
+                {% if kit.line %}<span class="detail">{{ kit.line }}</span>{% endif %}
+                {% if kit.brand %}<span class="detail">{{ kit.brand }}</span>{% endif %}
+            </div>
+            <div class="kit-actions">
+                <a href="{{ url_for('edit_kit', kit_id=kit.id) }}" class="btn btn-small">Edit</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No kits yet. <a href="{{ url_for('add_kit') }}">Add your first kit!</a></p>
+    {% endif %}
+</section>
+{% endblock %}
